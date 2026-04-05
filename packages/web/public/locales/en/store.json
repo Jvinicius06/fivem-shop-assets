@@ -1,0 +1,16 @@
+{
+  "title": "Script Store",
+  "subtitle": "Premium scripts for your FiveM server",
+  "search": "Search scripts...",
+  "addToCart": "Add to Cart",
+  "cart": {
+    "title": "Cart",
+    "empty": "Your cart is empty",
+    "browse": "Browse scripts",
+    "checkout": "Checkout"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "selectPayment": "Select payment method"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "loading": "Carregando...",
+  "error": "Ocorreu um erro",
+  "save": "Salvar",
+  "cancel": "Cancelar",
+  "delete": "Excluir",
+  "confirm": "Confirmar",
+  "nav": {
+    "store": "Loja",
+    "login": "Entrar",
+    "logout": "Sair"
+  },
+  "auth": {
+    "login": "Entrar",
+    "loginDescription": "Entre com sua conta para gerenciar suas licencas",
+    "loginWithDiscord": "Entrar com Discord",
+    "loginWithEmail": "Entrar com Email",
+    "password": "Senha",
+    "or": "ou"
+  }
+}

@@ -1,0 +1,6 @@
+dist/
+node_modules/
+packages/fivem-loader/
+*.lua
+firebase-debug.log
+firestore-debug.log

@@ -1,0 +1,123 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helpers ---
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.role in ['admin', 'superadmin'];
+    }
+
+    // --- Users ---
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false; // Apenas Cloud Functions
+    }
+
+    // --- Discord Links ---
+    match /discordLinks/{discordId} {
+      allow read, write: if false; // Apenas Cloud Functions e bot
+    }
+
+    // --- Products (catalogo publico) ---
+    match /products/{scriptId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if false; // Apenas admin via Cloud Functions
+
+      match /versions/{versionTag} {
+        allow read: if true;
+        allow write: if false;
+      }
+
+      match /reviews/{reviewId} {
+        allow read: if true;
+        allow create: if isAuthenticated()
+          && request.resource.data.userId == request.auth.uid;
+        allow update: if isOwner(resource.data.userId);
+        allow delete: if isAdmin();
+      }
+    }
+
+    // --- Orders ---
+    match /orders/{orderId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow write: if false; // Apenas Cloud Functions (webhooks)
+    }
+
+    // --- Licenses ---
+    match /licenses/{licenseId} {
+      allow read: if isOwner(resource.data.ownerUid) || isAdmin();
+      allow write: if false; // Apenas Cloud Functions
+
+      match /activations/{activationId} {
+        allow read: if isAuthenticated()
+          && get(/databases/$(database)/documents/licenses/$(licenseId))
+             .data.ownerUid == request.auth.uid
+          || isAdmin();
+        allow write: if false;
+      }
+    }
+
+    // --- Audit Log ---
+    match /licenseEvents/{eventId} {
+      allow read: if isAdmin();
+      allow write: if false; // Apenas Cloud Functions
+    }
+
+    // --- Tickets ---
+    match /tickets/{ticketId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow write: if false; // Apenas Cloud Functions
+
+      match /messages/{messageId} {
+        allow read: if isAuthenticated()
+          && get(/databases/$(database)/documents/tickets/$(ticketId))
+             .data.userId == request.auth.uid
+          || isAdmin();
+        allow create: if isAuthenticated()
+          && request.resource.data.authorId == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // --- Coupons ---
+    match /coupons/{couponCode} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Apenas admin via Cloud Functions
+    }
+
+    // --- Validation Cache ---
+    match /validationCache/{cacheKey} {
+      allow read, write: if false; // Apenas Cloud Functions
+    }
+
+    // --- Rate Limits ---
+    match /rateLimits/{key} {
+      allow read, write: if false; // Apenas Cloud Functions
+    }
+
+    // --- Tebex Mappings ---
+    match /tebexMappings/{tebexPackageId} {
+      allow read, write: if false; // Apenas Cloud Functions
+    }
+
+    // --- Analytics ---
+    match /analytics/{dateString} {
+      allow read: if isAdmin();
+      allow write: if false; // Apenas Cloud Functions (triggers)
+    }
+
+    // --- Catch-all: deny ---
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

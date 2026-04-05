@@ -1,0 +1,21 @@
+{
+  "loading": "Loading...",
+  "error": "An error occurred",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "confirm": "Confirm",
+  "nav": {
+    "store": "Store",
+    "login": "Login",
+    "logout": "Logout"
+  },
+  "auth": {
+    "login": "Login",
+    "loginDescription": "Sign in to manage your licenses",
+    "loginWithDiscord": "Login with Discord",
+    "loginWithEmail": "Login with Email",
+    "password": "Password",
+    "or": "or"
+  }
+}

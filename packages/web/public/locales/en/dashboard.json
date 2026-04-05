@@ -1,0 +1,33 @@
+{
+  "nav": {
+    "overview": "Overview",
+    "licenses": "Licenses",
+    "orders": "Orders",
+    "downloads": "Downloads",
+    "settings": "Settings",
+    "logout": "Logout"
+  },
+  "overview": {
+    "title": "Dashboard",
+    "welcome": "Welcome back",
+    "totalSpent": "Total Spent",
+    "activeLicenses": "Active Licenses",
+    "purchases": "Purchases"
+  },
+  "licenses": {
+    "title": "My Licenses",
+    "subtitle": "Manage your licenses and servers",
+    "backToList": "Back"
+  },
+  "orders": {
+    "title": "My Orders",
+    "subtitle": "Purchase history"
+  },
+  "downloads": {
+    "title": "Downloads",
+    "subtitle": "Purchased scripts and install instructions"
+  },
+  "settings": {
+    "title": "Settings"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "staging": "loja-fivem-staging",
+    "production": "loja-fivem-prod"
+  }
+}

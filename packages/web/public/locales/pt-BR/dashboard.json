@@ -1,0 +1,33 @@
+{
+  "nav": {
+    "overview": "Visao Geral",
+    "licenses": "Licencas",
+    "orders": "Pedidos",
+    "downloads": "Downloads",
+    "settings": "Configuracoes",
+    "logout": "Sair"
+  },
+  "overview": {
+    "title": "Dashboard",
+    "welcome": "Bem-vindo de volta",
+    "totalSpent": "Total Gasto",
+    "activeLicenses": "Licencas Ativas",
+    "purchases": "Compras"
+  },
+  "licenses": {
+    "title": "Minhas Licencas",
+    "subtitle": "Gerencie suas licencas e servidores",
+    "backToList": "Voltar"
+  },
+  "orders": {
+    "title": "Meus Pedidos",
+    "subtitle": "Historico de compras"
+  },
+  "downloads": {
+    "title": "Downloads",
+    "subtitle": "Scripts comprados e instrucoes de instalacao"
+  },
+  "settings": {
+    "title": "Configuracoes"
+  }
+}

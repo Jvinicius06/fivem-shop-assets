@@ -1,0 +1,15 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "scripts": "Scripts",
+    "customers": "Clientes",
+    "licenses": "Licencas",
+    "orders": "Pedidos",
+    "coupons": "Cupons",
+    "settings": "Configuracoes",
+    "backToDashboard": "Voltar ao Dashboard"
+  },
+  "dashboard": {
+    "title": "Admin Dashboard"
+  }
+}

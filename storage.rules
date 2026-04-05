@@ -1,0 +1,20 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Product media (thumbnails, screenshots) - public read
+    match /products/{scriptId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if false; // Only via Cloud Functions
+    }
+
+    // Downloads (watermarked ZIPs) - authenticated read via signed URL
+    match /downloads/{allPaths=**} {
+      allow read, write: if false; // Only via signed URLs from Cloud Functions
+    }
+
+    // Catch-all deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
