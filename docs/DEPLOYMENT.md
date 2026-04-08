@@ -21,8 +21,8 @@
 
 | Ambiente | Firebase Project | Branch | URL |
 |----------|-----------------|--------|-----|
-| **Staging** | `loja-fivem-staging` | `develop` | staging.lojafivem.com |
-| **Production** | `loja-fivem-prod` | `main` | lojafivem.com |
+| **Staging** | `loja-fivem-staging` | `staging` | staging.lojafivem.com |
+| **Production** | `loja-fivem-prod` | `master` | lojafivem.com |
 
 ### .firebaserc
 
@@ -145,100 +145,36 @@ firebase use staging
 
 ## CI/CD (GitHub Actions)
 
-### Workflow: Deploy Functions + Web
+Os workflows estao em `.github/workflows/`. Veja os arquivos para a configuracao completa.
 
-```yaml
-# .github/workflows/deploy.yml
-name: Deploy
+### Secrets necessarios no GitHub
 
-on:
-  push:
-    branches: [main, develop]
+| Secret | Descricao |
+|--------|-----------|
+| `FIREBASE_TOKEN` | Token gerado via `firebase login:ci`. Usado pelo deploy-firebase.yml. |
+| `GCP_SA_KEY` | JSON key de uma Service Account GCP com roles Cloud Run Admin. Usado pelo deploy-bot.yml. |
 
-env:
-  FIREBASE_PROJECT_STAGING: loja-fivem-staging
-  FIREBASE_PROJECT_PROD: loja-fivem-prod
+### Gerar o FIREBASE_TOKEN
 
-jobs:
-  lint-and-test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-      - run: npm run lint --workspaces
-      - run: npm run typecheck --workspaces
-      - run: npm run test --workspaces
-
-  deploy:
-    needs: lint-and-test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-      - run: npm run build --workspaces
-
-      - name: Set Firebase project
-        run: |
-          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
-            echo "FIREBASE_PROJECT=${{ env.FIREBASE_PROJECT_PROD }}" >> $GITHUB_ENV
-          else
-            echo "FIREBASE_PROJECT=${{ env.FIREBASE_PROJECT_STAGING }}" >> $GITHUB_ENV
-          fi
-
-      - name: Deploy Hosting (SPA)
-        run: npx firebase-tools deploy --only hosting --project ${{ env.FIREBASE_PROJECT }}
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-
-      - name: Deploy Functions
-        run: npx firebase-tools deploy --only functions --project ${{ env.FIREBASE_PROJECT }}
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-
-      - name: Deploy Firestore Rules + Indexes
-        run: npx firebase-tools deploy --only firestore --project ${{ env.FIREBASE_PROJECT }}
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+```bash
+firebase login:ci
+# Copiar o token exibido e salvar como secret FIREBASE_TOKEN no repositorio GitHub
 ```
 
-### Workflow: Deploy Discord Bot
+### Workflows
 
-```yaml
-# .github/workflows/deploy-bot.yml
-name: Deploy Discord Bot
+| Arquivo | Trigger | Descricao |
+|---------|---------|-----------|
+| `ci.yml` | PR para `staging` ou `master` | Lint, typecheck, build e testes |
+| `deploy-firebase.yml` | Push em `staging` ou `master` | Deploy no Firebase (staging ou production) |
+| `deploy-bot.yml` | Push de tag `bot-v*` | Deploy do Discord bot no Cloud Run |
 
-on:
-  push:
-    tags: ['bot-v*']
+### GitHub Environments
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+Criar os seguintes environments em **Settings > Environments** no repositorio:
 
-      - name: Build and push to Cloud Run
-        uses: google-github-actions/deploy-cloudrun@v2
-        with:
-          service: discord-bot
-          region: southamerica-east1
-          source: packages/discord-bot
-          env_vars: |
-            NODE_ENV=production
-          secrets: |
-            DISCORD_BOT_TOKEN=DISCORD_BOT_TOKEN:latest
-            FIREBASE_SERVICE_ACCOUNT=FIREBASE_SA_KEY:latest
-```
+- `staging` — restrito a branch `staging`, sem aprovacao
+- `production` — restrito a branch `master` e tags `bot-v*`, aprovacao recomendada
 
 ---
 
@@ -412,6 +348,7 @@ Repos de scripts sao versionados no Git -- backup inerente. GitHub tem uptime 99
 
 ## Docs Relacionados
 
+- [GITHUB_SECRETS.md](./GITHUB_SECRETS.md) -- Todos os secrets e variaveis necessarios (GitHub + Firebase + GCP)
 - [ARCHITECTURE.md](./ARCHITECTURE.md) -- Infraestrutura geral
 - [CODESTYLE.md](./CODESTYLE.md) -- CI lint/test configs
 - [BUSINESS_PLAN.md](./BUSINESS_PLAN.md) -- Estimativa de custos
