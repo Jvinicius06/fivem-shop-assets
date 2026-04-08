@@ -21,7 +21,8 @@ Estes secrets sao usados diretamente pelos workflows em `.github/workflows/`.
 | Secret | Workflow | Obrigatorio | Descricao |
 |--------|----------|-------------|-----------|
 | `FIREBASE_TOKEN` | `deploy-firebase.yml` | Sim | Token de autenticacao do Firebase CLI. Gerado via `firebase login:ci`. |
-| `GCP_SA_KEY` | `deploy-bot.yml` | Sim (para o bot) | JSON completo de uma Service Account GCP com role `Cloud Run Admin` e `Service Account User`. |
+| `BOT_DEPLOY_WEBHOOK_URL` | `deploy-bot.yml` | Sim (para o bot) | URL do endpoint webhook na VPS que recebe o gatilho de deploy. |
+| `BOT_DEPLOY_WEBHOOK_SECRET` | `deploy-bot.yml` | Sim (para o bot) | Token Bearer para autenticar a requisicao ao webhook da VPS. |
 
 ### Como gerar o FIREBASE_TOKEN
 
@@ -31,16 +32,13 @@ firebase login:ci
 
 Copie o token exibido no terminal e salve como secret `FIREBASE_TOKEN`.
 
-### Como gerar o GCP_SA_KEY
+### Como configurar o webhook da VPS
 
-1. Acesse [IAM & Admin > Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts) no projeto `loja-fivem-prod`
-2. Crie uma Service Account (ex.: `github-actions-bot`)
-3. Atribua as roles:
-   - `Cloud Run Admin`
-   - `Service Account User`
-   - `Storage Admin` (necessario para Cloud Build fazer upload da imagem)
-4. Gere uma chave JSON: **Keys > Add Key > Create new key > JSON**
-5. Salve o conteudo do arquivo `.json` como secret `GCP_SA_KEY`
+Na VPS, expor um endpoint HTTP que:
+1. Valide o header `Authorization: Bearer <BOT_DEPLOY_WEBHOOK_SECRET>`
+2. Execute o script de deploy do bot (ex.: `git pull && npm ci && pm2 restart discord-bot`)
+
+O `BOT_DEPLOY_WEBHOOK_SECRET` deve ser uma string aleatoria forte (ex.: `openssl rand -hex 32`). Salve o mesmo valor tanto na VPS quanto como secret no GitHub.
 
 ---
 
@@ -103,28 +101,17 @@ Configuradas via `defineString()` no codigo — nao precisam de secrets, sao pas
 
 ---
 
-## Secrets no Cloud Run (Discord Bot)
+## Variaveis de ambiente na VPS (Discord Bot)
 
-O bot no Cloud Run acessa os seguintes secrets diretamente pelo GCP Secret Manager do projeto `loja-fivem-prod`. Eles devem ser criados la:
+O bot roda em uma VPS — as variaveis de ambiente sao configuradas diretamente la (ex.: arquivo `.env` ou variaveis de sistema via `pm2`, `systemd`, ou similar).
 
-| Secret no GCP | Descricao |
-|---------------|-----------|
-| `DISCORD_BOT_TOKEN` | Token do bot Discord (mesmo valor do Firebase secret) |
-| `FIREBASE_SA_KEY` | JSON key de uma Service Account com permissao de leitura/escrita no Firestore |
-
-Para criar no GCP:
-
-```bash
-# Criar secret
-echo -n "valor-do-secret" | gcloud secrets create DISCORD_BOT_TOKEN \
-  --data-file=- \
-  --project=loja-fivem-prod
-
-# Atualizar versao de um secret existente
-echo -n "novo-valor" | gcloud secrets versions add DISCORD_BOT_TOKEN \
-  --data-file=- \
-  --project=loja-fivem-prod
-```
+| Variavel | Descricao |
+|----------|-----------|
+| `DISCORD_BOT_TOKEN` | Token do bot Discord |
+| `DISCORD_GUILD_ID` | ID do servidor Discord |
+| `DISCORD_CUSTOMER_ROLE_ID` | ID da role @Customer |
+| `FIREBASE_SERVICE_ACCOUNT` | JSON da Service Account para acesso ao Firestore |
+| `APP_URL` | URL base da aplicacao |
 
 ---
 
@@ -133,7 +120,8 @@ echo -n "novo-valor" | gcloud secrets versions add DISCORD_BOT_TOKEN \
 ### GitHub (Settings > Secrets and variables > Actions)
 
 - [ ] `FIREBASE_TOKEN` — gerado via `firebase login:ci`
-- [ ] `GCP_SA_KEY` — JSON da Service Account para Cloud Run (apenas se for usar o bot)
+- [ ] `BOT_DEPLOY_WEBHOOK_URL` — URL do webhook na VPS
+- [ ] `BOT_DEPLOY_WEBHOOK_SECRET` — token Bearer para autenticar o webhook (gerado via `openssl rand -hex 32`)
 
 ### GitHub Environments (Settings > Environments)
 
@@ -172,10 +160,10 @@ echo -n "novo-valor" | gcloud secrets versions add DISCORD_BOT_TOKEN \
 - [ ] `TEBEX_PRIVATE_KEY`
 - [ ] `TEBEX_WEBHOOK_SECRET`
 
-### GCP Secret Manager — Production (`loja-fivem-prod`) — Discord Bot
+### VPS — Discord Bot
 
-- [ ] `DISCORD_BOT_TOKEN`
-- [ ] `FIREBASE_SA_KEY`
+- [ ] Configurar variaveis de ambiente (`DISCORD_BOT_TOKEN`, `FIREBASE_SERVICE_ACCOUNT`, etc.)
+- [ ] Expor endpoint webhook e configurar o `BOT_DEPLOY_WEBHOOK_SECRET`
 
 ---
 
